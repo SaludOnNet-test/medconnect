@@ -1,0 +1,60 @@
+name: SON price sync
+
+# Monthly SaludOnNet → MedConnect catalogue sync (scripts/sync-son-prices.mjs).
+# Runs every 2 hours during Spanish working hours on the first weekdays of
+# each month; the script exits early once a successful run exists for the
+# month, so these slots act as retries if one fails.
+on:
+  schedule:
+    # 06,08,10,12,14,16 UTC = 07–17 h in Madrid (winter) / 08–18 h (summer)
+    - cron: '0 6-16/2 1-7 * 1-5'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'dry-run (report only) or apply'
+        type: choice
+        options: [dry-run, apply]
+        default: dry-run
+      force:
+        description: 'Run even if this month already synced'
+        type: boolean
+        default: false
+      skip_delist:
+        description: 'Update prices only, do not close/reopen clinics'
+        type: boolean
+        default: false
+
+concurrency:
+  group: son-price-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Sync
+        env:
+          AZURE_SQL_SERVER: ${{ secrets.AZURE_SQL_SERVER }}
+          AZURE_SQL_DATABASE: ${{ secrets.AZURE_SQL_DATABASE }}
+          AZURE_SQL_USER: ${{ secrets.AZURE_SQL_USER }}
+          AZURE_SQL_PASSWORD: ${{ secrets.AZURE_SQL_PASSWORD }}
+          SON_MARKET_SERVER: ${{ secrets.SON_MARKET_SERVER }}
+          SON_MARKET_DATABASE: ${{ secrets.SON_MARKET_DATABASE }}
+          SON_MARKET_USER: ${{ secrets.SON_MARKET_USER }}
+          SON_MARKET_PASSWORD: ${{ secrets.SON_MARKET_PASSWORD }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
+          SYNC_REPORT_TO_EMAIL: ${{ secrets.SYNC_REPORT_TO_EMAIL }}
+        run: |
+          ARGS=""
+          if [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.mode }}" = "apply" ]; then ARGS="--apply"; fi
+          if [ "${{ inputs.force }}" = "true" ]; then ARGS="$ARGS --force"; fi
+          if [ "${{ inputs.skip_delist }}" = "true" ]; then ARGS="$ARGS --skip-delist"; fi
+          node scripts/sync-son-prices.mjs $ARGS
