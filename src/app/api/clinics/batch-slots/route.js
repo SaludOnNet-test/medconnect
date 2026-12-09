@@ -5,6 +5,7 @@ import { getHeldKeys } from '@/lib/slotHolds';
 import { isPartnerClinic } from '@/lib/partnerClinics';
 import { isVideoProviderId } from '@/lib/videoPilot';
 import { getVideoProviderById, buildSlotsFromAvailability, buildSlotsFromWeeklyPattern } from '@/lib/videoProviders';
+import { isClinicClosed } from '@/lib/clinicListing';
 
 // GET /api/clinics/batch-slots?ids=1,2,3,4,5&preview=true
 // Returns: { slots: { "1": [...], "2": [...] }, pricingTiers: [...] }
@@ -62,6 +63,7 @@ export async function GET(request) {
 
   const schedulesByClinic = {};
   const cityByClinic = {};
+  const closedClinicIds = new Set();
   ids.forEach((id) => { schedulesByClinic[id] = []; cityByClinic[id] = null; });
   // bookedKeys: union Set across every clinic in this batch. The
   // generator filters its own clinic out by checking `${clinicId}|…`
@@ -92,10 +94,11 @@ export async function GET(request) {
       // San Isidro / Almudena, etc.). Best-effort: if it fails we fall
       // back to the national-only list and lose city precision.
       const cityResult = await pool.request().query(
-        `SELECT id, city FROM clinics WHERE id IN (${idList})`
+        `SELECT id, city, partnership_status FROM clinics WHERE id IN (${idList})`
       );
       for (const row of cityResult.recordset) {
         cityByClinic[row.id] = row.city || null;
+        if (isClinicClosed(row.partnership_status)) closedClinicIds.add(row.id);
       }
       // Real-booking lookup. Any confirmed/pending/awaiting_voucher
       // booking against a (clinic, date, time) tuple is invisible to the
@@ -141,6 +144,7 @@ export async function GET(request) {
 
   const result = {};
   for (const id of ids) {
+    if (closedClinicIds.has(id)) { result[id] = []; continue; }
     // Tier-1 scarcity cap: partner clinics + caller-supplied "top
     // ranked" clinics surface a single tier-1 slot → the card / modal
     // banner "Última cita en este centro en menos de una semana" fires.

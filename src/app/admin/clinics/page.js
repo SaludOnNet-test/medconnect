@@ -235,6 +235,7 @@ export default function AdminClinicsPage() {
               const partnershipBadgeStyle = (() => {
                 if (draftPartnership === 'accepted') return { background: '#dcfce7', color: '#166534' };
                 if (draftPartnership === 'rejected') return { background: '#fee2e2', color: '#991b1b' };
+                if (draftPartnership === 'closed') return { background: '#1f2937', color: '#f9fafb' };
                 return { background: '#f3f4f6', color: '#374151' };
               })();
               return (
@@ -283,6 +284,7 @@ export default function AdminClinicsPage() {
                         <option value="pending">Pendiente</option>
                         <option value="accepted">Aceptó acuerdo</option>
                         <option value="rejected">Rechazó acuerdo</option>
+                        <option value="closed">Cerrada (deslistada)</option>
                       </select>
                       <textarea
                         placeholder="Notas (opcional): por qué aceptó/rechazó, próximos pasos…"

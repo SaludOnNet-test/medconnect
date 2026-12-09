@@ -16,6 +16,7 @@
  */
 import { getPool, DB_AVAILABLE, sql } from '@/lib/db';
 import { CITY_MAP } from '@/lib/seoData';
+import { listedClinicCondition } from '@/lib/clinicListing';
 
 const MAX_CITIES = 8;
 const CLINICS_PER_CITY = 3;
@@ -66,6 +67,7 @@ export async function getInsurerSpecialtyData(specialtySlug, insurerDbName) {
         SELECT c.id, c.name, c.city, c.rating
         FROM clinics c
         WHERE c.city IS NOT NULL AND LTRIM(RTRIM(c.city)) <> ''
+          AND ${listedClinicCondition('c')}
           AND (',' + c.accepted_insurance + ',') LIKE ('%,' + @insurer + ',%')
           AND EXISTS (
             SELECT 1 FROM clinic_specialties cs

@@ -19,6 +19,7 @@ import { applyPartnerDiscount } from '@/lib/pricing';
 import { isPartnerClinic, PARTNER_CLINIC_IDS_SQL } from '@/lib/partnerClinics';
 import { isBookableProcedure } from '@/lib/text';
 import { toSpecialtySlug } from '@/lib/whatsapp';
+import { listedClinicCondition } from '@/lib/clinicListing';
 
 // How many clinics we pull slots for before picking the best offers. Six is
 // enough to almost always yield a bookable slot without turning one WhatsApp
@@ -111,6 +112,7 @@ export async function findConcreteOffers({ specialty, city, limit = 2 } = {}) {
       SELECT TOP (@top) c.id, c.name, c.address, c.city, c.rating
       FROM clinics c
       WHERE ${cityClause}
+        AND ${listedClinicCondition('c')}
         AND EXISTS (
           SELECT 1 FROM clinic_specialties cs
           WHERE cs.clinic_id = c.id AND cs.specialty_slug LIKE @slug
