@@ -78,7 +78,9 @@ async function bulkTemp(tx, name, columns, rows) {
   for (const [col, type] of columns) table.columns.add(col, type, { nullable: true });
   for (const r of rows) table.rows.add(...columns.map(([col]) => r[col]));
   if (rows.length) await new sql.Request(tx).bulk(table);
-  else await new sql.Request(tx).query(`CREATE TABLE ${name} (${columns.map(([c]) => `${c} NVARCHAR(10)`).join(',')})`);
+  // Empty set: create the table with a plain batch. query() goes through
+  // sp_executesql, whose #temp tables vanish when the call returns.
+  else await new sql.Request(tx).batch(`CREATE TABLE ${name} (${columns.map(([c]) => `${c} NVARCHAR(400)`).join(',')})`);
 }
 
 async function applyPlan(mc, plan, today) {
