@@ -13,6 +13,7 @@ import {
 } from '@/lib/seoData';
 import { getLocalContent } from '@/lib/landingLocalContent';
 import { getPool, DB_AVAILABLE, sql } from '@/lib/db';
+import { listedClinicCondition } from '@/lib/clinicListing';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.medconnect.es';
 
@@ -89,6 +90,7 @@ async function countApiMatchClinics(specialtySlug, city) {
       SELECT COUNT(DISTINCT c.id) AS n
       FROM clinics c
       WHERE (LOWER(c.city) LIKE LOWER(@city) OR LOWER(c.province) LIKE LOWER(@city))
+        AND ${listedClinicCondition('c')}
         AND EXISTS (
           SELECT 1 FROM clinic_specialties cs
           WHERE cs.clinic_id = c.id AND (${cond})
@@ -117,6 +119,7 @@ async function countIndexableClinics(specialtySlug, city) {
       SELECT COUNT(DISTINCT c.id) AS n
       FROM clinics c
       WHERE (LOWER(c.city) LIKE LOWER(@city) OR LOWER(c.province) LIKE LOWER(@city))
+        AND ${listedClinicCondition('c')}
         AND EXISTS (
           SELECT 1 FROM clinic_specialties cs
           WHERE cs.clinic_id = c.id AND (${cond})

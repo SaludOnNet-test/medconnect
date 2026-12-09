@@ -69,7 +69,7 @@ export async function PATCH(request, { params }) {
   // 2026-06-12 — partnership fields. Three statuses; admin always
   // re-stamps `partnership_decided_at` on a status change so the row
   // shows when ops last reached a decision. Free-text notes optional.
-  const VALID_PARTNERSHIP_STATUSES = ['pending', 'accepted', 'rejected'];
+  const VALID_PARTNERSHIP_STATUSES = ['pending', 'accepted', 'rejected', 'closed'];
   if ('partnershipStatus' in body) {
     const next = String(body.partnershipStatus || '').trim().toLowerCase();
     if (!VALID_PARTNERSHIP_STATUSES.includes(next)) {

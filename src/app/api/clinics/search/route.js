@@ -10,6 +10,7 @@ import { PARTNER_CLINIC_IDS_SQL, isPartnerClinic } from '@/lib/partnerClinics';
 // so non-pilot listings stay untouched. Cleanup: delete this import
 // + the inject block near the end of GET.
 import { getVideoProviders, toClinicCardShape } from '@/lib/videoProviders';
+import { listedClinicCondition } from '@/lib/clinicListing';
 
 const SPECIALTY_SLUG_MAP = {
   1: ['traumatologia', 'cirugia-ortopedica'],
@@ -69,7 +70,7 @@ export async function GET(request) {
   if (!DB_AVAILABLE) return NextResponse.json({ clinics: [], total: 0, source: 'no-db' });
 
   try {
-    let where = 'WHERE 1=1';
+    let where = `WHERE ${listedClinicCondition('c')}`;
     const params = {};
 
     if (city) {

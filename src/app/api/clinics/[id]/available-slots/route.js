@@ -3,6 +3,7 @@ import { query, sql, DB_AVAILABLE } from '@/lib/db';
 import { generateSlotsForClinic, PRICING_TIERS } from '@/lib/slot-validation';
 import { getHeldKeys } from '@/lib/slotHolds';
 import { isPartnerClinic } from '@/lib/partnerClinics';
+import { isClinicClosed } from '@/lib/clinicListing';
 
 export async function GET(request, { params }) {
   const { id } = await params;
@@ -118,6 +119,13 @@ export async function GET(request, { params }) {
   // (one business day) from there. Net effect: no slots within the
   // next 30 calendar days are sold, regardless of when the user
   // searches.
+  // Closed / delisted clinics never get slots (see src/lib/clinicListing.js).
+  if (isClinicClosed(partnershipStatus)) {
+    return NextResponse.json({
+      slots: [], source: 'closed', rule: 'closed', earliestSellable: null,
+      pricingTiers: PRICING_TIERS, clinicId,
+    });
+  }
   let nowForGenerator;
   if (partnershipStatus === 'rejected') {
     const t = new Date();

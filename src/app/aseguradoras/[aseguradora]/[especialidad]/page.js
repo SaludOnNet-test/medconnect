@@ -13,6 +13,7 @@ import InsurerResults from './InsurerResults';
 import InsurerCtaLink from './InsurerCtaLink';
 import InsurerStickyCta from './InsurerStickyCta';
 import './insurer-page.css';
+import { listedClinicCondition } from '@/lib/clinicListing';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.medconnect.es';
 // 2026-09-14 — Lowered from 3 → 0 to remove the gate entirely, matching
@@ -38,6 +39,7 @@ async function countClinicsForInsurerSpecialty(specialtySlug, insurerDbName) {
       SELECT COUNT(DISTINCT c.id) AS n
       FROM clinics c
       WHERE (',' + c.accepted_insurance + ',') LIKE ('%,' + @insurer + ',%')
+        AND ${listedClinicCondition('c')}
         AND EXISTS (
           SELECT 1 FROM clinic_specialties cs
           WHERE cs.clinic_id = c.id AND (${cond})

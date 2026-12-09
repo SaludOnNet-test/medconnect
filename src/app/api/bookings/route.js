@@ -13,6 +13,7 @@ import { notifyInternalWatcher } from '@/lib/internalWatcher';
 import { isPartnerClinic } from '@/lib/partnerClinics';
 import { applyPartnerDiscount } from '@/lib/pricing';
 import { getConvenienceFee } from '@/data/mock';
+import { isClinicClosed } from '@/lib/clinicListing';
 
 // Hard cap so a misbehaving admin UI can't pull every row at once. Combined
 // with mandatory ops auth this also bounds the data exposure if a token leaks.
@@ -211,6 +212,23 @@ export async function POST(request) {
     }
   } catch (e) {
     console.error('[POST /api/bookings] partner clamp recompute failed', e?.message);
+  }
+
+  // Closed / delisted clinics (src/lib/clinicListing.js) can't take new
+  // bookings, even from a stale tab or a cached slot link.
+  if (DB_AVAILABLE && Number.isInteger(Number(providerId)) && Number(providerId) > 0) {
+    try {
+      const pool = await getPool();
+      const statusResult = await pool.request()
+        .input('clinic_id', sql.Int, providerId)
+        .query('SELECT TOP 1 partnership_status FROM clinics WHERE id = @clinic_id');
+      if (isClinicClosed(statusResult.recordset[0]?.partnership_status)) {
+        console.warn(`[POST /api/bookings] rejected booking ${id} for closed clinic ${providerId}`);
+        return NextResponse.json({ error: 'clinic_closed' }, { status: 409 });
+      }
+    } catch (closedErr) {
+      console.error('[POST /api/bookings] closed-clinic check failed (continuing)', closedErr?.message);
+    }
   }
 
   // B9 — server-side amount validation. For sin-seguro bookings we re-fetch the

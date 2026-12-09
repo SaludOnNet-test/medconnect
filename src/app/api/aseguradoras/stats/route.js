@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { query, sql, DB_AVAILABLE } from '@/lib/db';
+import { listedClinicCondition } from '@/lib/clinicListing';
 
 /**
  * GET /api/aseguradoras/stats
@@ -75,6 +76,7 @@ export async function GET() {
            COUNT(DISTINCT province) AS provinces
          FROM clinics
          WHERE (${conditions.join(' OR ')})
+           AND ${listedClinicCondition(null)}
            AND province IS NOT NULL AND province <> ''`,
         params,
       );
@@ -89,8 +91,8 @@ export async function GET() {
     // Aggregate totals — DISTINCT cities and the total clinic count.
     const totalsResult = await query(`
       SELECT
-        (SELECT COUNT(*) FROM clinics) AS total_clinics,
-        (SELECT COUNT(DISTINCT city) FROM clinics WHERE city IS NOT NULL AND city <> '') AS total_cities
+        (SELECT COUNT(*) FROM clinics WHERE ${listedClinicCondition(null)}) AS total_clinics,
+        (SELECT COUNT(DISTINCT city) FROM clinics WHERE city IS NOT NULL AND city <> '' AND ${listedClinicCondition(null)}) AS total_cities
     `);
     const totals = totalsResult.recordset[0] || {};
 
