@@ -34,12 +34,16 @@ const samePrice = (a, b) => Math.abs(Number(a) - Number(b)) < 0.005;
 export function computeSyncPlan({ sonPrices, sonProducts, clinics, procedures }) {
   const sonPriceByKey = new Map();
   const sonSlugsByProvider = new Map();
+  const sonInfoByProvider = new Map();
   const sonPricedProviders = new Set();
   for (const r of sonPrices) {
     const pid = parseProviderId(r.ProviderId);
     if (!pid || !r.ServiceForSaleId || r.Price == null) continue;
     sonPriceByKey.set(keyOf(pid, r.ServiceForSaleId), Number(r.Price));
     sonPricedProviders.add(pid);
+    if (r.ProviderName && !sonInfoByProvider.has(pid)) {
+      sonInfoByProvider.set(pid, { name: String(r.ProviderName).trim(), address: r.Address ? String(r.Address).trim() : null });
+    }
     if (!sonSlugsByProvider.has(pid)) sonSlugsByProvider.set(pid, new Set());
     sonSlugsByProvider.get(pid).add(r.ServiceForSaleId);
   }
@@ -116,6 +120,18 @@ export function computeSyncPlan({ sonPrices, sonProducts, clinics, procedures })
       if (!published) toClose.push(c);
     }
   }
+  // 4. Name / address: SON is the source (e.g. a clinic renamed after a
+  //    change of owner). Only listed clinics; blank SON values are ignored.
+  const detailUpdates = [];
+  for (const c of clinics) {
+    if (c.partnership_status === 'closed') continue;
+    const info = sonInfoByProvider.get(c.son_id ?? c.id);
+    if (!info) continue;
+    const name = info.name && info.name !== String(c.name || '').trim() ? info.name : null;
+    const address = info.address && info.address !== String(c.address || '').trim() ? info.address : null;
+    if (name || address) detailUpdates.push({ id: c.id, oldName: c.name, name, address });
+  }
+
   if (listedCount > 0 && toClose.length / listedCount > MAX_DELIST_SHARE) {
     errors.push(`Would close ${toClose.length} of ${listedCount} listed clinics (> ${MAX_DELIST_SHARE * 100}%)`);
   }
@@ -127,6 +143,7 @@ export function computeSyncPlan({ sonPrices, sonProducts, clinics, procedures })
     inserts,
     toClose,
     toReopen,
+    detailUpdates,
     stats: {
       sonPrices: sonPriceByKey.size,
       sonPricedProviders: sonPricedProviders.size,

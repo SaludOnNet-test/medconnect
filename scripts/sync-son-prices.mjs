@@ -96,6 +96,8 @@ async function applyPlan(mc, plan, today) {
       plan.inserts.map((i) => ({ clinic_id: i.clinicId, slug: i.slug, name: i.name, spec_slug: i.specialtySlug, spec_name: i.specialtyName, price: i.price })));
     await bulkTemp(tx, '#close', [['id', sql.Int]], plan.toClose.map((c) => ({ id: c.id })));
     await bulkTemp(tx, '#reopen', [['id', sql.Int]], plan.toReopen.map((c) => ({ id: c.id })));
+    await bulkTemp(tx, '#details', [['id', sql.Int], ['name', sql.NVarChar(400)], ['address', sql.NVarChar(400)]],
+      (plan.detailUpdates || []).map((d) => ({ id: d.id, name: d.name, address: d.address })));
 
     const r = new sql.Request(tx);
     r.input('closeNote', sql.NVarChar(500), `${SYNC_NOTE_MARKER} ${today}: no publicada en SaludOnNet; deslistada automáticamente.`);
@@ -111,6 +113,8 @@ async function applyPlan(mc, plan, today) {
         WHERE id IN (SELECT id FROM #close);
       UPDATE clinics SET partnership_status = 'pending', partnership_decided_at = SYSUTCDATETIME(), partnership_notes = @reopenNote
         WHERE id IN (SELECT id FROM #reopen) AND partnership_status = 'closed';
+      UPDATE c SET c.name = COALESCE(d.name, c.name), c.address = COALESCE(d.address, c.address), c.updated_at = SYSUTCDATETIME()
+        FROM clinics c JOIN #details d ON d.id = c.id;
     `);
     await tx.commit();
     return res.rowsAffected;
@@ -146,6 +150,7 @@ function renderReport({ plan, mode, rowsAffected, upcoming, month }) {
     `- Servicios nuevos añadidos: **${plan.inserts.length}**`,
     `- Clínicas deslistadas (no publicadas en SaludOnNet): **${plan.toClose.length}**`,
     `- Clínicas reactivadas: **${plan.toReopen.length}**`,
+    `- Clínicas con nombre o dirección actualizados: **${(plan.detailUpdates || []).length}**`,
   ];
   if (rowsAffected) lines.push(`- Filas escritas: ${JSON.stringify(rowsAffected)}`);
   if (upcoming.length) {
@@ -155,6 +160,11 @@ function renderReport({ plan, mode, rowsAffected, upcoming, month }) {
   if (plan.toClose.length) {
     lines.push('', '## Clínicas deslistadas');
     for (const c of plan.toClose.slice(0, 500)) lines.push(`- ${c.id} · ${c.name || ''} · ${c.city || ''}`);
+  }
+  const renamed = (plan.detailUpdates || []).filter((d) => d.name);
+  if (renamed.length) {
+    lines.push('', '## Clínicas renombradas');
+    for (const d of renamed) lines.push(`- ${d.id} · ${d.oldName || ''} → ${d.name}`);
   }
   if (plan.toReopen.length) {
     lines.push('', '## Clínicas reactivadas');
@@ -199,11 +209,11 @@ async function main() {
 
   try {
     const son = await connect('SON_MARKET');
-    const sonPrices = await sonSelect(son, 'SELECT ProviderId, ServiceForSaleId, Price FROM ProductMaps');
+    const sonPrices = await sonSelect(son, 'SELECT ProviderId, ServiceForSaleId, Price, ProviderName, Address FROM ProductMaps');
     const sonProducts = await sonSelect(son, 'SELECT ProviderId, ProcedureId, ProcedureName, PackId, PackName, SpecialtyId, SpecialtyName FROM Products');
     await son.close();
 
-    const clinics = (await mc.request().query('SELECT id, son_id, name, city, partnership_status, partnership_notes FROM clinics')).recordset;
+    const clinics = (await mc.request().query('SELECT id, son_id, name, city, address, partnership_status, partnership_notes FROM clinics')).recordset;
     const procedures = (await mc.request().query('SELECT clinic_id, procedure_slug, price FROM clinic_procedures')).recordset;
 
     const plan = computeSyncPlan({ sonPrices, sonProducts, clinics, procedures });
