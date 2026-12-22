@@ -57,7 +57,13 @@ export const SLOT_RULES = {
  * generator below, the slot routes) pass the clinic's city so CCAA +
  * municipio holidays are also excluded.
  */
+// Days with no sales in any clinic, every year (MM-DD): Christmas Eve, New
+// Year's Eve and Twelfth Night eve. Clinics close or run short morning-only
+// hours, so ops can't confirm what we'd sell (Raquel Aranda, 2026-12-22).
+export const NO_SALE_MONTH_DAYS = ['12-24', '12-31', '01-05'];
+
 export function isHoliday(dateStr, city) {
+  if (NO_SALE_MONTH_DAYS.includes(String(dateStr).slice(5))) return true;
   if (city) {
     return getHolidaysForCity(city).includes(dateStr);
   }

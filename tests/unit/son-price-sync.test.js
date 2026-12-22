@@ -70,4 +70,16 @@ describe('son-price-sync', () => {
     const plan = computeSyncPlan({ sonPrices, sonProducts, clinics, procedures: [] });
     expect(plan.errors.some((e) => e.includes('Would close'))).toBe(true);
   });
+
+  it('updates renamed clinics from SON', () => {
+    const { sonPrices, sonProducts } = filler();
+    sonPrices.push({ ProviderId: 'clon-548', ServiceForSaleId: 'g', Price: 62, ProviderName: 'Innova Fertility', Address: 'Calle Colón de Larreategui, 47' });
+    sonProducts.push({ ProviderId: 'clon-548', ProcedureId: 'g' });
+    const clinics = [
+      { id: 548, son_id: 548, name: 'Clínica Ginecológica Elcano', address: 'Calle Colón de Larreategui, 47', partnership_status: 'pending' },
+      ...Array.from({ length: 20 }, (_, i) => ({ id: 100000 + i, son_id: 100000 + i, partnership_status: 'pending' })),
+    ];
+    const plan = computeSyncPlan({ sonPrices, sonProducts, clinics, procedures: [] });
+    expect(plan.detailUpdates).toEqual([{ id: 548, oldName: 'Clínica Ginecológica Elcano', name: 'Innova Fertility', address: null }]);
+  });
 });
