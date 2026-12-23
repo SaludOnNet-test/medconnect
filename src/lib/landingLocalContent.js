@@ -15,8 +15,9 @@
  * of city+specialty specific FAQs (in ADDITION to the generic ones the
  * specialty already defines in seoData.js).
  *
- * 30 combos have local content declared here: the top 20 by GSC
- * impression volume (2026-09-14) plus the next 10 (2026-11-10). Any
+ * 35 combos have local content declared here: the top 20 by GSC
+ * impression volume (2026-09-14), the next 10 (2026-11-10) and 5 more
+ * (2026-12-23). Any
  * combo without a declared local entry falls back to the template
  * rendering unchanged.
  *
@@ -728,6 +729,126 @@ export const LANDING_LOCAL_CONTENT = {
       {
         q: '¿Cuánto cuesta el especialista de digestivo en Murcia sin seguro?',
         a: 'En los centros de Murcia de nuestro catálogo, la consulta de aparato digestivo cuesta entre 40 y 64 €.',
+      },
+    ],
+  },
+  // ── 2026-12-23: next batch, picked from GSC 21-nov → 20-dic ──────────────
+  // ginecologia/malaga and oftalmologia/barcelona rank on page 2 (positions
+  // 10-15) for queries such as "mejor ginecólogo málaga" or "oculista
+  // barcelona"; the others are the landings with the most impressions that
+  // still had no local layer. Prices are ranges from our own catalogue
+  // (SaludOnNet, synced monthly), not market estimates.
+  'ginecologia/malaga': {
+    localIntro: [
+      'En la sanidad pública andaluza, una primera consulta de ginecología sin urgencia puede tardar varios meses en muchos centros de la provincia de Málaga. Revisiones anuales, control de un embarazo o una consulta por sangrados irregulares o dolor pélvico no siempre pueden esperar tanto.',
+      'Med Connect reúne en una sola página las consultas de ginecología privada en Málaga y su área metropolitana, con el precio de cada centro a la vista antes de reservar. Eliges centro y hora, pagas la consulta al reservar y nuestro equipo confirma la cita con la clínica.',
+    ],
+    hospitalReferences: ['Hospital Regional Universitario de Málaga (Materno-Infantil)', 'Hospital Universitario Virgen de la Victoria', 'Hospital Quirónsalud Málaga', 'Hospital Vithas Málaga'],
+    localPriceNote: 'En los centros de Málaga de nuestro catálogo, la consulta de ginecología cuesta entre 34 y 100 €. La revisión ginecológica anual va de 75 a 200 € y la revisión de embarazo con ecografía obstétrica, de 67 a 158 €.',
+    cityFaqs: [
+      {
+        q: '¿Cómo elegir el mejor ginecólogo en Málaga?',
+        a: 'Fíjate en tres cosas: que el centro haga en la misma visita las pruebas que puedas necesitar (ecografía transvaginal, citología, ecografía mamaria), las valoraciones de otros pacientes y la disponibilidad real de cita. En esta página ves los centros de Málaga con su precio y su próximo hueco, y puedes compararlos antes de reservar.',
+      },
+      {
+        q: '¿Puedo hacer el seguimiento del embarazo con una ginecóloga privada en Málaga?',
+        a: 'Sí. Varios centros de Málaga ofrecen la revisión de embarazo, que incluye consulta de obstetricia y ecografía obstétrica, por entre 67 y 158 € según el centro. Si ya te sigue la sanidad pública, la consulta privada sirve como segunda opinión o para adelantar una ecografía.',
+      },
+      {
+        q: '¿Qué incluye la revisión ginecológica anual en Málaga?',
+        a: 'Normalmente consulta, exploración, ecografía ginecológica y citología. A partir de los 40 años muchos centros añaden la ecografía mamaria. En Málaga, la revisión anual cuesta entre 75 y 200 € según el centro y las pruebas incluidas.',
+      },
+    ],
+  },
+
+  'oftalmologia/barcelona': {
+    localIntro: [
+      'La oftalmología está entre las especialidades con más demora del sistema público catalán: una primera visita sin urgencia puede tardar meses en los hospitales de referencia de Barcelona. Una revisión de la vista, un control de la tensión ocular o una consulta por moscas volantes o visión borrosa no suelen poder esperar tanto.',
+      'Med Connect reúne las consultas de oftalmología privada en Barcelona y su área metropolitana, con el precio de cada centro a la vista. Eliges centro y hora, pagas la consulta al reservar y nuestro equipo confirma la cita con la clínica.',
+    ],
+    hospitalReferences: ['Hospital Clínic de Barcelona', "Hospital Universitari Vall d'Hebron", 'Hospital de la Santa Creu i Sant Pau', 'Centro de Oftalmología Barraquer'],
+    localPriceNote: 'En los centros de Barcelona de nuestro catálogo, la consulta de oftalmología cuesta entre 26 y 112 €. La consulta con campimetría (campo visual) va de 72 a 190 €.',
+    cityFaqs: [
+      {
+        q: '¿Oftalmólogo u oculista en Barcelona: cuál necesito?',
+        a: 'Es lo mismo: «oculista» es el nombre coloquial del oftalmólogo, el médico especialista en los ojos. Es distinto del óptico-optometrista, que gradúa la vista pero no diagnostica ni trata enfermedades oculares como el glaucoma, las cataratas o los problemas de retina.',
+      },
+      {
+        q: '¿Puedo valorar la cirugía refractiva (láser) en una consulta privada en Barcelona?',
+        a: 'Sí. El primer paso es una consulta oftalmológica con pruebas para comprobar si eres candidato a LASIK, PRK u otras técnicas. Med Connect gestiona esa consulta inicial; el presupuesto de la cirugía te lo da el propio centro tras la valoración.',
+      },
+      {
+        q: '¿Puedo usar mi seguro (Asefa, Sanitas, Adeslas...) con el oftalmólogo en Barcelona?',
+        a: 'Si tu póliza cubre la consulta en el centro elegido, puedes usarla y solo pagas la tarifa de prioridad de Med Connect. Si no la cubre o no tienes seguro, ves el precio cerrado de la consulta antes de reservar.',
+      },
+    ],
+  },
+
+  'oftalmologia/cordoba': {
+    localIntro: [
+      'En Córdoba, la consulta de oftalmología en la sanidad pública puede tardar meses si no es urgente. Una revisión de la agudeza visual, el control de la tensión ocular o una consulta por pérdida de visión son motivos habituales para buscar una consulta privada con cita esta semana.',
+      'Med Connect te muestra los oftalmólogos privados de Córdoba con su precio antes de reservar. Eliges centro y hora, pagas la consulta al reservar y nuestro equipo confirma la cita con la clínica.',
+    ],
+    hospitalReferences: ['Hospital Universitario Reina Sofía', 'Hospital Quirónsalud Córdoba', 'Hospital San Juan de Dios de Córdoba', 'Hospital Cruz Roja de Córdoba'],
+    localPriceNote: 'En los centros de Córdoba de nuestro catálogo, la consulta de oftalmología cuesta entre 38 y 51 €.',
+    cityFaqs: [
+      {
+        q: '¿Dónde hacerme una revisión de la vista en Córdoba?',
+        a: 'Para una revisión completa, con agudeza visual, tensión ocular y fondo de ojo, lo indicado es una consulta de oftalmología. En esta página ves los centros de Córdoba con su precio y su próximo hueco.',
+      },
+      {
+        q: '¿La prueba de agudeza visual la hace el oftalmólogo?',
+        a: 'Sí, forma parte de la exploración básica de cualquier consulta de oftalmología. Si además necesitas graduación de gafas o lentillas, el oftalmólogo puede hacerla o derivarte al óptico.',
+      },
+      {
+        q: '¿Cuánto cuesta el oftalmólogo privado en Córdoba?',
+        a: 'En los centros de Córdoba de nuestro catálogo, la consulta cuesta entre 38 y 51 €. Las pruebas adicionales (campimetría, OCT, topografía) se pagan aparte si el oftalmólogo las indica.',
+      },
+    ],
+  },
+
+  'psicologia/valencia': {
+    localIntro: [
+      'La atención psicológica en la sanidad pública valenciana se canaliza a través de las unidades de salud mental, con esperas que pueden ser de meses y sesiones muy espaciadas. Por eso muchas personas buscan un psicólogo o terapeuta privado en Valencia para empezar cuanto antes.',
+      'Med Connect reúne las consultas de psicología privada en Valencia y su área metropolitana, con el precio de cada centro a la vista antes de reservar. Eliges centro y hora, pagas la sesión al reservar y nuestro equipo confirma la cita con la clínica.',
+    ],
+    hospitalReferences: ['Hospital Universitari i Politècnic La Fe', 'Hospital Clínico Universitario de Valencia', 'Hospital General Universitario de Valencia', 'Hospital Universitario Doctor Peset'],
+    localPriceNote: 'En los centros de Valencia de nuestro catálogo, la consulta de psicología cuesta entre 43 y 77 € por sesión.',
+    cityFaqs: [
+      {
+        q: '¿Psicólogo o terapeuta en Valencia: qué diferencia hay?',
+        a: '«Terapeuta» es un término general. Para tratar ansiedad, depresión u otros problemas de salud mental conviene un psicólogo sanitario o psicólogo clínico, que es la titulación que habilita para la atención psicológica en centros sanitarios.',
+      },
+      {
+        q: '¿Cuántas sesiones de psicología suelen hacer falta?',
+        a: 'Depende del motivo de consulta. En la primera sesión el psicólogo evalúa el caso y propone un plan; para problemas como la ansiedad es habitual empezar con sesiones semanales o quincenales durante algunos meses.',
+      },
+      {
+        q: '¿Cuánto cuesta una sesión de psicólogo en Valencia?',
+        a: 'En los centros de Valencia de nuestro catálogo, la sesión cuesta entre 43 y 77 € según el centro. Ves el precio de cada uno antes de reservar.',
+      },
+    ],
+  },
+
+  'psicologia/madrid': {
+    localIntro: [
+      'En la sanidad pública madrileña, el acceso a psicología pasa por los centros de salud mental, con esperas que pueden ser de meses y sesiones muy espaciadas. Por eso muchas personas buscan un psicólogo privado en Madrid para empezar terapia cuanto antes.',
+      'Med Connect reúne las consultas de psicología privada en Madrid y su área metropolitana, con el precio de cada centro a la vista antes de reservar. Eliges centro y hora, pagas la sesión al reservar y nuestro equipo confirma la cita con la clínica.',
+    ],
+    hospitalReferences: ['Hospital Universitario La Paz', 'Hospital General Universitario Gregorio Marañón', 'Hospital Universitario 12 de Octubre', 'Hospital Clínico San Carlos'],
+    localPriceNote: 'En los centros de Madrid de nuestro catálogo, la consulta de psicología cuesta entre 39 y 110 € por sesión.',
+    cityFaqs: [
+      {
+        q: '¿Cómo elegir psicólogo en Madrid?',
+        a: 'Comprueba que sea psicólogo sanitario o clínico, que trabaje el motivo por el que consultas (ansiedad, depresión, pareja, duelo...) y que tenga disponibilidad para sesiones regulares. En esta página ves los centros de Madrid con su precio y su próximo hueco.',
+      },
+      {
+        q: '¿Qué pasa en la primera consulta con el psicólogo?',
+        a: 'Es una sesión de evaluación: el psicólogo te pregunta por el motivo de consulta, tu situación y tus antecedentes, y al final te propone un plan de trabajo y la frecuencia de las sesiones.',
+      },
+      {
+        q: '¿Cuánto cuesta una sesión de psicólogo en Madrid?',
+        a: 'En los centros de Madrid de nuestro catálogo, la sesión cuesta entre 39 y 110 € según el centro. Ves el precio de cada uno antes de reservar.',
       },
     ],
   },

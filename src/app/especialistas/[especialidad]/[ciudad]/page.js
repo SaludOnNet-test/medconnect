@@ -14,6 +14,7 @@ import {
 import { getLocalContent } from '@/lib/landingLocalContent';
 import { getPool, DB_AVAILABLE, sql } from '@/lib/db';
 import { listedClinicCondition } from '@/lib/clinicListing';
+import { buildLandingTitleAndDescription } from '@/lib/landingMetadata';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.medconnect.es';
 
@@ -137,6 +138,41 @@ async function countIndexableClinics(specialtySlug, city) {
   }
 }
 
+// 2026-12-23 — Cheapest single consultation for a (specialty, city), from
+// the SaludOnNet catalogue that the monthly sync keeps up to date. Feeds
+// the <title>: GSC showed a 0.3 % CTR on titles that led with "desde €4"
+// (the priority fee), which reads like a consultation price and isn't one.
+// Only plain consultations count (procedure_slug "NNNN-consulta"; packs
+// such as "consulta + ecografía" are excluded) and prices under 15 € are
+// ignored as catalogue noise. Returns null when there is no such row or
+// the DB is unavailable — the title then falls back to the generic copy.
+async function getMinConsultPrice(specialtySlug, city) {
+  if (!DB_AVAILABLE) return null;
+  try {
+    const pool = await getPool();
+    const variants = specialtySlug === 'ginecologia'
+      ? ['%ginecologia%', '%obstetricia%']
+      : [`%${specialtySlug}%`];
+    const req = pool.request().input('city', sql.NVarChar(120), `%${city}%`);
+    variants.forEach((v, i) => req.input(`v${i}`, sql.NVarChar(100), v));
+    const cond = variants.map((_, i) => `cp.specialty_slug LIKE @v${i}`).join(' OR ');
+    const r = await req.query(`
+      SELECT MIN(cp.price) AS minPrice
+      FROM clinics c
+      JOIN clinic_procedures cp ON cp.clinic_id = c.id
+      WHERE (LOWER(c.city) LIKE LOWER(@city) OR LOWER(c.province) LIKE LOWER(@city))
+        AND ${listedClinicCondition('c')}
+        AND (${cond})
+        AND cp.procedure_slug LIKE '%-consulta'
+        AND cp.price >= 15
+    `);
+    const value = Number(r.recordset[0]?.minPrice);
+    return Number.isFinite(value) && value > 0 ? Math.round(value) : null;
+  } catch {
+    return null;
+  }
+}
+
 // ── Static generation ──────────────────────────────────────────────────────
 export function generateStaticParams() {
   return getAllSpecialtyCityCombinations(); // 40 pages pre-rendered at build
@@ -158,23 +194,17 @@ export async function generateMetadata({ params }) {
     return { title: 'Especialistas médicos | Med Connect' };
   }
 
-  // 2026-06-24 — Phase 5 SEO metadata. Subir CTR (actualmente 0.56%
-  // a position avg 35.9). El title nuevo lidera con precio + tiempo
-  // de respuesta: las 2 dudas que el patient resuelve en la SERP
-  // antes de hacer click. Description añade #centros + reembolso —
-  // numbers concretos que ganan trust en el snippet.
-  //
-  // Formato:
-  //   title       = "Cardiólogos en Madrid desde €4 — Cita en 24-72h | Med Connect"
-  //   description = "[especialidad short-desc]. [N] centros concertados con tu
-  //                  aseguradora. Solo €4-€19 de tarifa de prioridad, consulta
-  //                  cubierta. Reembolso íntegro si no encontramos hueco."
-  const clinicCount = await countIndexableClinics(especialidad, city);
-  const countCopy = clinicCount && clinicCount >= 3
-    ? `${clinicCount} centros concertados con tu aseguradora. `
-    : '';
-  const title       = `${specialty.plural} en ${city} desde €4 — Cita en 24-72h | Med Connect`;
-  const description = `${specialty.shortDesc(city)} ${countCopy}Solo €4-€19 de tarifa de prioridad, consulta cubierta por tu seguro. Reembolso íntegro si no encontramos hueco.`;
+  // 2026-06-24 — Phase 5 SEO metadata: title leads with price + response
+  // time. 2026-12-23 — the price is now the cheapest real consultation in
+  // the city (was "desde €4", the priority fee, which GSC showed with a
+  // 0.3 % CTR). Copy rules live in src/lib/landingMetadata.js.
+  const [clinicCount, minPrice] = await Promise.all([
+    countIndexableClinics(especialidad, city),
+    getMinConsultPrice(especialidad, city),
+  ]);
+  const { title, description } = buildLandingTitleAndDescription({
+    specialty, city, clinicCount, minPrice,
+  });
   const canonical   = specialtyPageUrl(especialidad, ciudad);
 
   // 2026-06-10 — Auto-noindex when the listing would be thin. See the

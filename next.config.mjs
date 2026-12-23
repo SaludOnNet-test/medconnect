@@ -48,6 +48,19 @@ const nextConfig = {
       // handles Next.js's content-hash query suffix
       // (e.g. `/icon?26ae491debae8993`) which Google was treating as a
       // distinct URL.
+      // 2026-12-23 — Landing URLs carrying the insurer filter
+      // (/especialistas/urologia/barcelona?insurance=Adeslas) come from the
+      // insurer pages' deep links. The page canonical already points to the
+      // bare URL, but GSC showed Google indexing 11 of these variants (1,905
+      // impressions in a month) and picking the ?insurance=Adeslas variant
+      // over /especialistas/urologia/barcelona itself. noindex on the
+      // variants hands the ranking back to the bare landing; follow keeps the
+      // clinic links crawlable.
+      {
+        source: '/especialistas/:especialidad/:ciudad',
+        has: [{ type: 'query', key: 'insurance' }],
+        headers: [{ key: 'X-Robots-Tag', value: 'noindex, follow' }],
+      },
       { source: '/icon', headers: imageGeneratorHeaders },
       { source: '/apple-icon', headers: imageGeneratorHeaders },
       { source: '/opengraph-image', headers: imageGeneratorHeaders },
